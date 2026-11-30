@@ -21,3 +21,11 @@
 ## 2026-11-29: Organizations from day one (org → users → agents → calls)
 - **Why:** every table carries `org_id`, so one RLS rule covers all of them, and roles (owner/admin/viewer) fit on the membership row.
 - **Alternatives:** per-user rows (simpler, but doesn't match how a call centre works).
+
+## 2026-11-30: Pin PyAV below 19
+- **Why:** faster-whisper 1.2 passes `metadata_errors` to `av.open`, which PyAV 19 removed; decoding crashed on the first real call. 18.1.1 works. `tests/test_audio.py` decodes a real wav so this fails in tests, not on a call.
+- **Alternatives:** read the ffmpeg-made wavs with Python's `wave` module (drops av from our path, but faster-whisper still depends on it).
+
+## 2026-11-30: Ignore caller audio before the agent's first word
+- **Why:** OBS starts before the call; the first real call had 36 s of setup noise that produced 2 fake "no reply" issues. The AethexAI agent always speaks first, so the call starts at its first word.
+- **Alternatives:** trim recordings by hand (easy to forget); not yet done: language per turn, flagging replies in the wrong language (seen once at 0:42 in call 1).

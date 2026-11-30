@@ -45,6 +45,23 @@ def build_segments(
     return segments
 
 
+def drop_pre_call_speech(segments: list[Segment]) -> list[Segment]:
+    """Remove caller audio picked up before the agent's first word.
+
+    The recording starts before the call does (OBS first, then "Try voice chat"),
+    and the AethexAI agent always speaks first, so earlier caller "speech" is setup noise.
+    """
+    agent_starts = [segment.start_s for segment in segments if segment.speaker == "agent"]
+    if not agent_starts:
+        return segments
+    call_start_s = min(agent_starts)
+    return [
+        segment
+        for segment in segments
+        if segment.speaker == "agent" or segment.end_s > call_start_s
+    ]
+
+
 def analyze_tracks(
     caller_audio: NDArray[np.float32],
     agent_audio: NDArray[np.float32],
@@ -54,6 +71,7 @@ def analyze_tracks(
     """Build segments for both speakers and calculate events and metrics."""
     segments = build_segments("caller", caller_audio, detect, transcribe)
     segments.extend(build_segments("agent", agent_audio, detect, transcribe))
+    segments = drop_pre_call_speech(segments)
     segments.sort(key=lambda segment: segment.start_s)
     events, metrics = rules.analyze(segments)
     duration_s = round(max(len(caller_audio), len(agent_audio)) / SAMPLE_RATE, 3)

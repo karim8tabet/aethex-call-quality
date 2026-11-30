@@ -1,4 +1,6 @@
 # CPU speech transcription and language detection.
 faster-whisper==1.2.*
+# Audio decoding used by faster-whisper. av 19 removed an argument faster-whisper 1.2 still passes.
+av<19
 # Typed audio arrays used by the pipeline.
 numpy

@@ -3,7 +3,8 @@ import json
 import numpy as np
 import pytest
 
-from app.pipeline import analyze_tracks, result_to_dict
+from app.models import Segment
+from app.pipeline import analyze_tracks, drop_pre_call_speech, result_to_dict
 from app.transcribe import TranscriptPiece
 
 
@@ -59,3 +60,19 @@ def test_pipeline_slices_detected_interval() -> None:
     )
     assert lengths == [24000]
     assert result.duration_s == pytest.approx(4.0)
+
+
+def test_caller_noise_before_agent_greeting_is_dropped() -> None:
+    segments = [
+        Segment("caller", 1.8, 13.2),  # setup noise before the call started
+        Segment("agent", 36.7, 38.3, "Bonjour"),
+        Segment("caller", 36.0, 37.0, "hello"),  # overlaps the greeting, so kept
+        Segment("caller", 42.9, 46.7, "I run a call centre"),
+    ]
+    kept = drop_pre_call_speech(segments)
+    assert [segment.start_s for segment in kept] == [36.7, 36.0, 42.9]
+
+
+def test_without_agent_speech_nothing_is_dropped() -> None:
+    segments = [Segment("caller", 0.0, 2.0)]
+    assert drop_pre_call_speech(segments) == segments

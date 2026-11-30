@@ -10,6 +10,8 @@
 *.mkv
 *.ogg
 recordings/
+# OBS saves raw call recordings here
+Videos/
 
 # Python
 .venv/
