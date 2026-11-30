@@ -4,3 +4,7 @@ faster-whisper==1.2.*
 av<19
 # Typed audio arrays used by the pipeline.
 numpy
+# Reads uploaded calls from Supabase and writes results back (service-role key, local only).
+supabase==2.*
+# Loads analyzer/.env so the service-role key never has to be typed into a terminal.
+python-dotenv==1.*

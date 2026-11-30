@@ -29,3 +29,24 @@
 ## 2026-11-30: Ignore caller audio before the agent's first word
 - **Why:** OBS starts before the call; the first real call had 36 s of setup noise that produced 2 fake "no reply" issues. The AethexAI agent always speaks first, so the call starts at its first word.
 - **Alternatives:** trim recordings by hand (easy to forget); not yet done: language per turn, flagging replies in the wrong language (seen once at 0:42 in call 1).
+
+## 2026-11-30: Language is experimental; delay and interruptions are the headline
+- **Why:** Whisper "small" is ~90% sure the Femi agent's clear English is Yoruba. Timing comes straight from the audio and is reliable; language labels aren't. Language stays in the data and transcript, marked experimental.
+- **Alternatives:** text-based language detection (new dependency, ~1 h), bigger Whisper model (2–3× slower, may still fail).
+
+## 2026-11-30: Hosted Supabase for dev and deploy
+- **Why:** Docker Desktop wasn't running; one hosted free project serves local dev and Vercel. RLS tests are pgTAP SQL run with `supabase test db --linked` inside a rolled-back transaction, so test users never persist.
+- **Alternatives:** local Supabase via Docker (~3 GB images, still need hosted for deploy).
+
+## 2026-11-30: Browser uploads straight to Storage; the analyzer pulls work
+- **Why:** a 2-min wav is ~4 MB and Vercel caps request bodies at 4.5 MB, so files skip our server. The deployed site can't reach my laptop, so the worker polls for `status = 'uploaded'` and claims a call with a conditional update.
+- **Alternatives:** upload through an API route (body limit), FastAPI called by the site (unreachable from Vercel).
+
+## 2026-11-30: Composite foreign keys (id, org_id)
+- **Why:** RLS checks each row's own org_id, but a plain foreign key would let an admin attach their call to another org's agent version. Including org_id in the key makes cross-org links impossible.
+
+## 2026-11-30: Explicit table grants that mirror the RLS policies
+- **What:** second migration grants `select` on all tables to `authenticated`, writes only on agents/versions/scripts/calls/fix_proposals, everything to `service_role`, nothing to `anon`.
+- **Why:** this hosted project doesn't auto-grant table privileges, so even RLS-allowed reads failed with 42501. Grants pick the tables, RLS picks the rows: two layers. The anon test now expects 42501 instead of "0 rows" (stricter).
+- **Alternatives:** `grant all` to anon/authenticated like older Supabase defaults (leans only on RLS).
+- **Also:** `supabase test db` needs Docker even with `--linked`; ran the pgTAP file via `db query --linked` with `finish(true)` instead.
