@@ -69,3 +69,12 @@
 - **Why:** model output is untrusted, so an invented setting or out-of-range value is rejected before it's stored. No barge-in/endpointing setting exists in the AethexAI docs, so interruption fixes are prompt or model changes. Language settings are excluded (language detection is experimental).
 - **Privacy:** transcripts of my own test calls go to Groq; real customer calls would need a data agreement first.
 - **Alternatives:** OpenAI/Claude APIs (paid), applying the change via the AethexAI API (no key, and we can't edit the demo agent).
+## 2026-11-30: Progress chart by run order; credits estimate from the docs rate
+- **What:** `/progress` plots p90 reply delay and % interruptions handled for one test script, one line per agent version, x spaced by run order. Calls show est. credits = duration / 60 x 4,000.
+- **Why:** "is it getting better" needs the same script compared across runs; language is experimental so it's left out. The docs give credits per voice minute but no dollar price, so we show credits only.
+- **Alternatives:** chart library (new dependency for two small charts), real-time x axis (runs minutes apart bunch together).
+
+## 2026-11-30: Webhook receiver with the service-role key, server-only (UNTESTED)
+- **What:** `POST /api/webhooks/aethex` verifies `X-Aethex-Signature` (HMAC-SHA256 of `t.raw_body`, constant-time compare, 300 s window), stores the event in `webhook_events` keyed on `event_id` (retry = duplicate, still 200). Writes with the service-role key via `lib/supabase/admin.ts` only; `proxy.ts` lets `/api/webhooks/*` through without a session.
+- **Why:** the webhook has no signed-in user, so RLS can't authorize it; the signature is the authentication. Events are stored, not processed: turning call.ended into an analyzed call needs their audio (one mixed file per the docs).
+- **Alternatives:** security-definer SQL function called with the anon key (anyone with the public key could call it).

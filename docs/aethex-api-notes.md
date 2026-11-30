@@ -35,3 +35,8 @@ Bare array of turns. Fields: `id`, `turn_index`, `role` (`user` | `assistant` | 
 
 ## Billing
 - Credits: 4,000 per minute of voice. No dollar price on the docs page.
+
+## What this repo implements from these docs (all UNTESTED, no API key)
+- `POST /api/webhooks/aethex` (`web/app/api/webhooks/aethex/route.ts`): signature + 300 s check, dedupe on `event_id`, stores `call.ended` / `recording.ready` in `webhook_events`. Not processed further yet.
+- Cost estimate: 4,000 credits per voice minute (`web/lib/calls/progress.ts`).
+- Fix proposals use only `system_prompt`, `first_message`, `temperature`, `max_tokens`, `llm_model` (`web/lib/llm/suggestFix.ts`).

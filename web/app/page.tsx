@@ -7,6 +7,10 @@ import {
   handledRatio,
 } from "@/lib/calls/format";
 import { countIssues, ISSUE_LABELS, type IssueKind } from "@/lib/calls/issues";
+import { estimateCredits } from "@/lib/calls/progress";
+
+const CREDIT_TITLE =
+  "AethexAI docs rate: 4,000 credits per voice minute. Website demo calls were free; this is what the call would cost via the API.";
 
 function one<T>(value: T | T[] | null): T | null {
   return Array.isArray(value) ? (value[0] ?? null) : value;
@@ -40,6 +44,9 @@ export default async function HomePage() {
           <span className="hidden text-neutral-500 sm:inline">
             {user?.email}
           </span>
+          <Link href="/progress" className="btn-secondary">
+            Progress
+          </Link>
           <Link href="/upload" className="btn-primary">
             Upload call
           </Link>
@@ -62,6 +69,9 @@ export default async function HomePage() {
               <th className="px-4 py-3">Avg reply</th>
               <th className="px-4 py-3">p90 reply</th>
               <th className="px-4 py-3">Interruptions handled</th>
+              <th className="px-4 py-3" title={CREDIT_TITLE}>
+                Est. credits
+              </th>
               <th className="px-4 py-3">Issues</th>
             </tr>
           </thead>
@@ -89,7 +99,7 @@ export default async function HomePage() {
                     {formatRecordedAt(call.recorded_at)}
                   </td>
                   {call.status !== "analyzed" ? (
-                    <td colSpan={4} className="px-4 py-3 text-neutral-500">
+                    <td colSpan={5} className="px-4 py-3 text-neutral-500">
                       <span
                         title={
                           call.status === "failed"
@@ -114,6 +124,18 @@ export default async function HomePage() {
                           metrics?.interruptions_total ?? 0,
                         )}
                       </td>
+                      <td
+                        className="px-4 py-3"
+                        title={
+                          estimateCredits(call.duration_s) === null
+                            ? undefined
+                            : CREDIT_TITLE
+                        }
+                      >
+                        {estimateCredits(call.duration_s)?.toLocaleString(
+                          "en-US",
+                        ) ?? "–"}
+                      </td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-1">
                           {issueKinds
@@ -135,7 +157,7 @@ export default async function HomePage() {
             })}
             {calls?.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-3 text-neutral-500">
+                <td colSpan={7} className="px-4 py-3 text-neutral-500">
                   No calls yet.
                 </td>
               </tr>

@@ -13,7 +13,8 @@ export async function proxy(request: NextRequest) {
         return request.cookies.getAll();
       },
       setAll(cookiesToSet) {
-        for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
+        for (const { name, value } of cookiesToSet)
+          request.cookies.set(name, value);
         response = NextResponse.next({ request });
         for (const { name, value, options } of cookiesToSet) {
           response.cookies.set(name, value, options);
@@ -27,7 +28,12 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user && !request.nextUrl.pathname.startsWith("/login")) {
+  // Webhooks come from AethexAI's servers, not a signed-in browser; they prove who they are
+  // with a signature instead, so they must not be redirected to /login.
+  const isPublic =
+    request.nextUrl.pathname.startsWith("/login") ||
+    request.nextUrl.pathname.startsWith("/api/webhooks/");
+  if (!user && !isPublic) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
   return response;
@@ -35,5 +41,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Skip static files and images so CSS/JS still load on the login page.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|ico)$).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|ico)$).*)",
+  ],
 };

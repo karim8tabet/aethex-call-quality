@@ -8,6 +8,7 @@ import {
   handledRatio,
 } from "@/lib/calls/format";
 import { mergeTranscript } from "@/lib/calls/transcript";
+import { estimateCredits } from "@/lib/calls/progress";
 import CallPlayer from "./CallPlayer";
 import FixProposals from "./FixProposals";
 
@@ -44,6 +45,7 @@ export default async function CallPage({
   ]);
   const metrics = one(call.call_metrics);
   const duration = call.duration_s ?? 0;
+  const credits = estimateCredits(call.duration_s);
   const callerSigned = call.caller_audio_path
     ? await supabase.storage
         .from("recordings")
@@ -72,6 +74,11 @@ export default async function CallPage({
         </h1>
         <p className="mt-2 text-sm text-neutral-500">
           {formatRecordedAt(call.recorded_at)} · {formatTime(duration)}
+          {credits !== null && (
+            <span title="AethexAI docs rate: 4,000 credits per voice minute. Website demo calls were free; this is what the call would cost via the API.">
+              {` · est. ${credits.toLocaleString("en-US")} credits`}
+            </span>
+          )}
           {call.is_demo && (
             <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800">
               demo data
