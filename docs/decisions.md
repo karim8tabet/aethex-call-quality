@@ -50,3 +50,17 @@
 - **Why:** this hosted project doesn't auto-grant table privileges, so even RLS-allowed reads failed with 42501. Grants pick the tables, RLS picks the rows: two layers. The anon test now expects 42501 instead of "0 rows" (stricter).
 - **Alternatives:** `grant all` to anon/authenticated like older Supabase defaults (leans only on RLS).
 - **Also:** `supabase test db` needs Docker even with `--linked`; ran the pgTAP file via `db query --linked` with `finish(true)` instead.
+## 2026-11-30: Dashboard plays both tracks in sync; language marked experimental
+- **What:** call page plays caller.wav and agent.wav together (two audio elements, one control); clicking an issue seeks both to 1 s before it. Language tags, the switch tile and "missed language switch" are labelled experimental.
+- **Why:** recordings are two tracks, so playing one would hide half the call. Whisper mislabels accented English (Femi → Yoruba), so language can't be a headline metric yet.
+- **Alternatives:** mix the tracks into one file in the analyzer (extra storage, extra step); hide language completely (loses the multilingual angle).
+
+## 2026-11-30: Turned off cacheComponents / partialPrefetching
+- **What:** removed both from `web/next.config.ts`.
+- **Why:** `next build` failed: with cacheComponents every page reading cookies outside `<Suspense>` is an error, and every page here is per-user. Without it, cookies make a page render per request (all data pages show as dynamic in the build).
+- **Alternatives:** Suspense boundaries around each page's data (more code, no benefit for per-user pages); `loading.tsx`, `connection()` and `instant = false` were tried in dev and didn't clear the errors.
+
+## 2026-11-30: Recorded times shown in the call centre's time zone
+- **What:** `formatRecordedAt` formats in America/Toronto.
+- **Why:** pages render on the server, which is UTC on Vercel, so 12:07 would show as 5:07 PM.
+- **Alternatives:** format in the browser (needs a client component per timestamp).
