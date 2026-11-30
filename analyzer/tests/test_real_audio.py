@@ -14,10 +14,12 @@ from app.vad import detect_speech
 )
 def test_real_audio_has_both_speakers() -> None:
     sample_dir = Path(os.environ["ANALYZER_SAMPLE_DIR"])
+    transcriber = WhisperTranscriber()
     result = analyze_tracks(
         load_track(sample_dir / "caller.wav"),
         load_track(sample_dir / "agent.wav"),
-        WhisperTranscriber(),
+        transcriber,
+        transcriber.detect_language,
         detect_speech,
     )
     assert any(segment.speaker == "caller" for segment in result.segments)

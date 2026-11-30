@@ -31,7 +31,8 @@ def main(argv: list[str] | None = None) -> int:
         print(str(error), file=sys.stderr)
         return 1
 
-    result = analyze_tracks(caller_audio, agent_audio, WhisperTranscriber(args.model))
+    transcriber = WhisperTranscriber(args.model)
+    result = analyze_tracks(caller_audio, agent_audio, transcriber, transcriber.detect_language)
     print(f"Duration: {result.duration_s:.1f} s")
     print(f"Average reply delay: {result.metrics.avg_reply_delay_s}")
     print(f"P90 reply delay: {result.metrics.p90_reply_delay_s}")
