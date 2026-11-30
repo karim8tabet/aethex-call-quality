@@ -78,3 +78,7 @@
 - **What:** `POST /api/webhooks/aethex` verifies `X-Aethex-Signature` (HMAC-SHA256 of `t.raw_body`, constant-time compare, 300 s window), stores the event in `webhook_events` keyed on `event_id` (retry = duplicate, still 200). Writes with the service-role key via `lib/supabase/admin.ts` only; `proxy.ts` lets `/api/webhooks/*` through without a session.
 - **Why:** the webhook has no signed-in user, so RLS can't authorize it; the signature is the authentication. Events are stored, not processed: turning call.ended into an analyzed call needs their audio (one mixed file per the docs).
 - **Alternatives:** security-definer SQL function called with the anon key (anyone with the public key could call it).
+## 2026-11-30: CI on GitHub Actions, no secrets, no Prettier gate
+- **What:** `.github/workflows/ci.yml` runs web (lint, typecheck, Vitest, build) and analyzer (ruff, mypy, pytest) on every push and PR. The build gets placeholder `NEXT_PUBLIC_SUPABASE_*` values.
+- **Why:** the same checks I run locally, so "done" means the same thing on GitHub. CI never needs a real key; the real-audio test skips itself without local recordings. Prettier isn't gated because early files were never formatted, and reformatting them would be an unrelated diff.
+- **Alternatives:** Vercel's build as the only check (no tests, no Python), storing Supabase keys as GitHub secrets (not needed for these checks).
