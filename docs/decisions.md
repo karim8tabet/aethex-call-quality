@@ -64,3 +64,8 @@
 - **What:** `formatRecordedAt` formats in America/Toronto.
 - **Why:** pages render on the server, which is UTC on Vercel, so 12:07 would show as 5:07 PM.
 - **Alternatives:** format in the browser (needs a client component per timestamp).
+## 2026-11-30: Suggest a fix with Groq, validated twice, never applied
+- **What:** `web/lib/llm/suggestFix.ts` sends the call's issue sentences, metrics and transcript to Groq `openai/gpt-oss-20b` with strict JSON schema output; zod re-checks it. Only `system_prompt`, `first_message`, `temperature` (0-2), `max_tokens` and `llm_model` (doc example names only) can change. Saved in `fix_proposals` as "Not applied"; admins can reject.
+- **Why:** model output is untrusted, so an invented setting or out-of-range value is rejected before it's stored. No barge-in/endpointing setting exists in the AethexAI docs, so interruption fixes are prompt or model changes. Language settings are excluded (language detection is experimental).
+- **Privacy:** transcripts of my own test calls go to Groq; real customer calls would need a data agreement first.
+- **Alternatives:** OpenAI/Claude APIs (paid), applying the change via the AethexAI API (no key, and we can't edit the demo agent).

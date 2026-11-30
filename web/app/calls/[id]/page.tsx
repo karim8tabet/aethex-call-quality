@@ -9,6 +9,7 @@ import {
 } from "@/lib/calls/format";
 import { mergeTranscript } from "@/lib/calls/transcript";
 import CallPlayer from "./CallPlayer";
+import FixProposals from "./FixProposals";
 
 function one<T>(value: T | T[] | null): T | null {
   return Array.isArray(value) ? (value[0] ?? null) : value;
@@ -103,6 +104,7 @@ export default async function CallPage({
           experimental
         />
       </div>
+      <FixProposals callId={call.id} canSuggest={call.status === "analyzed"} />
       <CallPlayer
         callerUrl={callerUrl}
         agentUrl={agentUrl}
