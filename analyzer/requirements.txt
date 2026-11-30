@@ -1,1 +1,4 @@
-# Runtime dependencies. Added in M2 (fastapi, faster-whisper, supabase client).
+# CPU speech transcription and language detection.
+faster-whisper==1.2.*
+# Typed audio arrays used by the pipeline.
+numpy
