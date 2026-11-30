@@ -1,0 +1,38 @@
+# Secrets: only .env.example files are committed
+.env
+.env.*
+!.env.example
+
+# Audio recordings never go in git (they live in Supabase Storage)
+*.wav
+*.mp3
+*.m4a
+*.mkv
+*.ogg
+recordings/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+
+# Supabase local
+supabase/.temp/
+supabase/.branches/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

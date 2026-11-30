@@ -1,0 +1,6 @@
+# Dev-only tools (tests, lint, types, audit). Runtime deps are in requirements.txt.
+-r requirements.txt
+pytest==9.*
+ruff==0.*
+mypy==1.*
+pip-audit==2.*

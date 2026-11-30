@@ -1,0 +1,1 @@
+# Runtime dependencies. Added in M2 (fastapi, faster-whisper, supabase client).
