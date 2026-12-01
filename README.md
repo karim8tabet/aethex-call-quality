@@ -22,16 +22,23 @@ agent didn't always stop talking when I interrupted it. This feature turns those
 
 ## Results from my real test calls
 
-Four calls to AethexAI's public demo agents (no demo data anywhere in this deployment):
+Seven calls to AethexAI's public demo agents, all following test Script A, in two rounds on Nov 30
+(no demo data anywhere in this deployment):
 
-| Agent | Avg reply delay | p90 reply delay | Interruptions handled | Est. credits |
-|---|---|---|---|---|
-| Aya | 2.51 s | 2.85 s | 2 / 2 | 8,256 |
-| Femi | 3.22 s | 4.39 s | 0 / 1 | 5,397 |
-| Wairimu | 2.80 s | 4.16 s | 2 / 2 | 6,780 |
-| Aya (French) | 2.08 s | 2.63 s | 1 / 2 | 7,393 |
+| Agent | Run (ET) | Avg reply delay | p90 reply delay | Interruptions handled | Est. credits |
+|---|---|---|---|---|---|
+| Aya | 12:07 PM | 2.51 s | 2.85 s | 2 / 2 | 8,256 |
+| Aya (in French) | 12:36 PM | 2.08 s | 2.63 s | 1 / 2 | 7,393 |
+| Aya | 7:12 PM | 2.11 s | 2.82 s | 1 / 1 | 8,198 |
+| Femi | 12:29 PM | 3.22 s | 4.39 s | 0 / 1 | 5,397 |
+| Femi | 7:09 PM | 3.23 s | 4.68 s | 0 / 1 | 5,495 |
+| Wairimu | 12:31 PM | 2.80 s | 4.16 s | 2 / 2 | 6,780 |
+| Wairimu | 7:11 PM | 1.97 s | 4.00 s | 0 / 1 | 6,546 |
 
-Every call is above the 1.5 s "slow reply" threshold on average. Credits are estimated from the docs rate
+What it shows: every call is above the 1.5 s "slow reply" threshold on average, and Femi and Wairimu's
+slowest replies stay around 4 s across both runs. Femi ignored the interruption in both runs.
+Interruption results swing between runs because each call has only 1–2 interruptions, so the script
+needs more of them before that percentage can be trusted. Credits are estimated from the docs rate
 (4,000 credits per voice minute); the website demo calls were free.
 
 ## How real calls get in (no AethexAI API key)
@@ -115,4 +122,4 @@ say is in [docs/aethex-api-notes.md](docs/aethex-api-notes.md).
 - The AethexAI docs have no barge-in or endpointing settings, so interruption fixes can only be prompt or
   model changes.
 - Fix proposals are never applied (I can't edit the demo agents).
-- Anything that calls the AethexAI API is untested (no key). Four calls is a small sample.
+- Anything that calls the AethexAI API is untested (no key). Seven calls is a small sample.
